@@ -56,7 +56,7 @@ Options → Gamepad, they are saved to `config.cfg`.
 
 Known issues:
 
-- Starting a map can stutter for a moment while its textures are uploaded.
+- Starting a map can stutter briefly while its textures are uploaded (much shorter since v0.1.2).
 
 ## Reporting problems
 
