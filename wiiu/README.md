@@ -1,7 +1,7 @@
 # Yamagi Quake II for the Wii U
 
 Experimental port. It renders with Yamagi Quake II's OpenGL 3.2 renderer
-through [gx2gl](https://github.com/ExpansionPak/gx2gl), an OpenGL 3.3 Core
+through [gx2gl](https://github.com/vbarros22/gx2gl) (a fork of [ExpansionPak/gx2gl](https://github.com/ExpansionPak/gx2gl)), an OpenGL 3.3 Core
 implementation on top of GX2. Needs the Aroma environment.
 
 ## Installing
