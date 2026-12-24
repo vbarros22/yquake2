@@ -19,8 +19,21 @@ sd:/wiiu/apps/yquake2.wuhb
 sd:/wiiu/apps/yquake2/baseq2/pak0.pak
 ```
 
+### Mission packs
+
+The Reckoning and Ground Zero are built in. Copy each pack's `.pak` files
+(and its `music/` folder, if you have one) next to `baseq2`:
+
+```
+sd:/wiiu/apps/yquake2/xatrix/pak0.pak   (The Reckoning)
+sd:/wiiu/apps/yquake2/rogue/pak0.pak    (Ground Zero)
+```
+
+Then pick them in Game → Mods. Other mods run on the base game's code, so
+only those that need no game code of their own work.
+
 Configs, savegames and screenshots are written to
-`sd:/wiiu/apps/yquake2/baseq2/`, and the console log of the last run to
+`sd:/wiiu/apps/yquake2/baseq2/` (each mission pack has its own folder), and the console log of the last run to
 `sd:/wiiu/apps/yquake2/yquake2.log`.
 
 ## Controls
