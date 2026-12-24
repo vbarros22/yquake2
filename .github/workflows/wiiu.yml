@@ -12,9 +12,12 @@ env:
   DEVKITPPC: /opt/devkitpro/devkitPPC
   # CafeGLSL comes prebuilt from the gx2gl SDK (it takes long to build);
   # gx2gl itself is built from its branch, so its fixes arrive right away.
-  GX2GL_SDK_URL: https://github.com/vbarros22/gx2gl/releases/download/sdk-v0.6.0/gx2gl-sdk.tar.gz
+  GX2GL_SDK_URL: https://github.com/vbarros22/gx2gl/releases/download/sdk-v0.7.0/gx2gl-sdk.tar.gz
   GX2GL_REPOSITORY: vbarros22/gx2gl
   GX2GL_REF: main
+  # Mission packs' game code, built into the executable.
+  XATRIX_REF: cbf72eaf9ac123633836581cb645d55f664013ec
+  ROGUE_REF: 73e9a8e7c2eec677c650ef03e699d9f3d8fbbdba
   CAFEGLSL_REPOSITORY: vbarros22/CafeGLSL
   CAFEGLSL_REF: main
 
@@ -47,6 +50,18 @@ jobs:
           repository: ${{ env.GX2GL_REPOSITORY }}
           ref: ${{ env.GX2GL_REF }}
           path: deps/gx2gl
+
+      - uses: actions/checkout@v4
+        with:
+          repository: yquake2/xatrix
+          ref: ${{ env.XATRIX_REF }}
+          path: deps/xatrix
+
+      - uses: actions/checkout@v4
+        with:
+          repository: yquake2/rogue
+          ref: ${{ env.ROGUE_REF }}
+          path: deps/rogue
 
       # Only for CafeGLSLCompiler.h; the library comes from the SDK.
       - uses: actions/checkout@v4
@@ -83,7 +98,9 @@ jobs:
             cmake -S wiiu -B build-wiiu -G Ninja \
               -DCMAKE_TOOLCHAIN_FILE="$DEVKITPRO/cmake/WiiU.cmake" \
               -DCMAKE_BUILD_TYPE=Release \
-              -DGX2GL_SDK="$PWD/gx2gl-sdk" &&
+              -DGX2GL_SDK="$PWD/gx2gl-sdk" \
+              -DXATRIX_SRC="$PWD/deps/xatrix" \
+              -DROGUE_SRC="$PWD/deps/rogue" &&
             cmake --build build-wiiu -- -k 0
           } 2>&1 | tee -a ci-build.log
           mkdir -p artifacts

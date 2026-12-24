@@ -186,30 +186,56 @@ set(Client-Source
 	)
 
 # Combines an object library into one relocatable object and makes every
-# symbol it defines local except ENTRY.
-function(yq2_module_object target entry out)
+# symbol it defines local except ENTRY, renamed to EXPORT_AS.
+function(yq2_module_object target entry export_as out)
 	set(combined ${CMAKE_CURRENT_BINARY_DIR}/${target}_combined.o)
+	set(renamed ${CMAKE_CURRENT_BINARY_DIR}/${target}_renamed.o)
 	set(result ${CMAKE_CURRENT_BINARY_DIR}/${target}_module.o)
 	add_custom_command(
 		OUTPUT ${result}
 		COMMAND ${CMAKE_LINKER} -r -o ${combined} $<TARGET_OBJECTS:${target}>
-		COMMAND ${CMAKE_OBJCOPY} --keep-global-symbol=${entry} ${combined} ${result}
+		COMMAND ${CMAKE_OBJCOPY} --redefine-sym ${entry}=${export_as} ${combined} ${renamed}
+		COMMAND ${CMAKE_OBJCOPY} --keep-global-symbol=${export_as} ${renamed} ${result}
 		DEPENDS ${target} $<TARGET_OBJECTS:${target}>
 		COMMAND_EXPAND_LISTS
 		VERBATIM
-		COMMENT "Linking ${target} into one object with only ${entry} global")
+		COMMENT "Linking ${target} into one object with only ${export_as} global")
 	set(${out} ${result} PARENT_SCOPE)
 endfunction()
 
 add_library(yq2_game OBJECT ${Game-Source})
-yq2_module_object(yq2_game GetGameAPI game_object)
+yq2_module_object(yq2_game GetGameAPI GetGameAPI game_object)
+
+# The mission packs: their game code lives in its own repositories
+# (https://github.com/yquake2/xatrix, https://github.com/yquake2/rogue).
+# Point XATRIX_SRC / ROGUE_SRC at a checkout to build them in; the engine
+# picks the game by the "game" cvar (the Mods menu sets it).
+set(XATRIX_SRC "" CACHE PATH "Checkout of yquake2/xatrix (The Reckoning)")
+set(ROGUE_SRC "" CACHE PATH "Checkout of yquake2/rogue (Ground Zero)")
+set(mission_pack_objects)
+set(mission_pack_defines)
+foreach(pack xatrix rogue)
+	string(TOUPPER ${pack} PACK)
+	if(${PACK}_SRC)
+		file(GLOB_RECURSE ${pack}_sources ${${PACK}_SRC}/src/*.c)
+		if(NOT ${pack}_sources)
+			message(FATAL_ERROR "No sources in ${PACK}_SRC=${${PACK}_SRC}")
+		endif()
+		add_library(yq2_game_${pack} OBJECT ${${pack}_sources})
+		yq2_module_object(yq2_game_${pack} GetGameAPI GetGameAPI_${pack} ${pack}_object)
+		list(APPEND mission_pack_objects ${${pack}_object})
+		list(APPEND mission_pack_defines YQ2_WIIU_HAVE_${PACK})
+		message(STATUS "Mission pack ${pack}: built in")
+	endif()
+endforeach()
 
 add_library(yq2_ref_gl3 OBJECT ${GL3-Source})
 target_include_directories(yq2_ref_gl3 PRIVATE "${GX2GL_SDK}/include" ${SRC}/client/refresh/gl3/glad/include)
-yq2_module_object(yq2_ref_gl3 GetRefAPI ref_gl3_object)
+yq2_module_object(yq2_ref_gl3 GetRefAPI GetRefAPI ref_gl3_object)
 
-add_executable(yquake2 ${Client-Source} ${game_object} ${ref_gl3_object})
+add_executable(yquake2 ${Client-Source} ${game_object} ${mission_pack_objects} ${ref_gl3_object})
 target_include_directories(yquake2 PRIVATE "${GX2GL_SDK}/include")
+target_compile_definitions(yquake2 PRIVATE ${mission_pack_defines})
 target_link_libraries(yquake2 PRIVATE
 	SDL2::SDL2
 	"${GX2GL_SDK}/lib/libgl33_gx2_core.a"

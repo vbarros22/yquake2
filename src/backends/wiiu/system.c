@@ -52,6 +52,12 @@
    symbols are made local at build time, so these are the only names they
    share with the engine. */
 void *GetGameAPI(void *import);
+#ifdef YQ2_WIIU_HAVE_XATRIX
+void *GetGameAPI_xatrix(void *import);
+#endif
+#ifdef YQ2_WIIU_HAVE_ROGUE
+void *GetGameAPI_rogue(void *import);
+#endif
 void *GetRefAPI(void *import);
 
 qboolean stdin_active = false;
@@ -360,10 +366,39 @@ Sys_UnloadGame(void)
 {
 }
 
+/*
+ * The game code is linked in, not loaded from a library: the base game and,
+ * when built with them, the mission packs. The "game" cvar (set by the Mods
+ * menu or +set game) picks one; any other mod runs on the base game code.
+ */
 void *
 Sys_GetGameAPI(void *parms)
 {
-	Com_Printf("Using the built-in game.\n");
+	const char *game = Cvar_VariableString("game");
+
+#ifdef YQ2_WIIU_HAVE_XATRIX
+	if (!Q_stricmp(game, "xatrix"))
+	{
+		Com_Printf("Using the built-in game: The Reckoning (xatrix).\n");
+		return GetGameAPI_xatrix(parms);
+	}
+#endif
+#ifdef YQ2_WIIU_HAVE_ROGUE
+	if (!Q_stricmp(game, "rogue"))
+	{
+		Com_Printf("Using the built-in game: Ground Zero (rogue).\n");
+		return GetGameAPI_rogue(parms);
+	}
+#endif
+
+	if (game[0] && Q_stricmp(game, BASEDIRNAME))
+	{
+		Com_Printf("No game code for '%s' on the Wii U: using the base game's.\n", game);
+	}
+	else
+	{
+		Com_Printf("Using the built-in game.\n");
+	}
 	return GetGameAPI(parms);
 }
 
