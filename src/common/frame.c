@@ -245,7 +245,11 @@ void Qcommon_ExecConfigs(qboolean gameStartUp)
 		"bind DP_UP \"cmd help\"\n"
 		"bind DP_DOWN invdrop\n"
 		"bind BTN_BACK \"cmd help\"\n"
-		"bind STICK_RIGHT centerview\n");
+		"bind STICK_RIGHT centerview\n"
+		/* Left stick click takes screenshots in Aroma: bound to a
+		   command that does nothing, so the game doesn't print that
+		   the button is unbound on every screenshot. */
+		"bind STICK_LEFT wait\n");
 #endif
 	Cbuf_AddText("exec config.cfg\n");
 	Cbuf_AddText("exec autoexec.cfg\n");

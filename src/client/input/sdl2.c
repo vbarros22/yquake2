@@ -146,6 +146,27 @@ qboolean show_gamepad = false, show_haptic = false, show_gyro = false;
 
 static SDL_Haptic *joystick_haptic = NULL;
 static SDL_GameController *controller = NULL;
+#ifdef __WIIU__
+/* The GamePad is always the first controller, and the engine uses only one.
+   On the Wii U every other controller (Pro, Classic) is opened as well: its
+   events go through the same handlers, so all of them play. */
+#define WIIU_MAX_EXTRA_CONTROLLERS 7
+static SDL_GameController *wiiu_extra_controllers[WIIU_MAX_EXTRA_CONTROLLERS];
+static int wiiu_num_extra_controllers;
+
+static qboolean
+WIIU_IsExtraController(SDL_JoystickID id)
+{
+	for (int i = 0; i < wiiu_num_extra_controllers; i++)
+	{
+		if (SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(wiiu_extra_controllers[i])) == id)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+#endif
 
 #define HAPTIC_EFFECT_LIST_SIZE 16
 
@@ -1187,10 +1208,22 @@ IN_Update(void)
 					IN_Controller_Shutdown(true);
 					IN_Controller_Init(false);
 				}
+#ifdef __WIIU__
+				else if (WIIU_IsExtraController(event.cdevice.which))
+				{
+					IN_Controller_Shutdown(false);
+					IN_Controller_Init(false);
+				}
+#endif
 				break;
 
 			case SDL_JOYDEVICEADDED:
+#ifdef __WIIU__
+				/* Pick up a controller connected while playing, too. */
+				if (true)
+#else
 				if (!controller)
+#endif
 				{
 					// This should be lower, but some controllers just don't want to get detected by the OS
 					updates_countdown = 100;
@@ -2803,6 +2836,28 @@ next_joy:
 	}
 	while (i != joy_num);
 
+#ifdef __WIIU__
+	if (controller)
+	{
+		SDL_JoystickID main_id = SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controller));
+
+		for (int j = 0; j < numjoysticks && wiiu_num_extra_controllers < WIIU_MAX_EXTRA_CONTROLLERS; j++)
+		{
+			if (!SDL_IsGameController(j) || SDL_JoystickGetDeviceInstanceID(j) == main_id)
+			{
+				continue;
+			}
+
+			SDL_GameController *extra = SDL_GameControllerOpen(j);
+			if (extra)
+			{
+				wiiu_extra_controllers[wiiu_num_extra_controllers++] = extra;
+				Com_Printf("Also using controller %d, '%s'\n", j + 1, SDL_GameControllerName(extra));
+			}
+		}
+	}
+#endif
+
 	if (show_gyro && IsCalibrationZero()) Com_Printf("NOTE: Gyro calibration might be required!\n");
 
 	IN_GamepadLabels_Changed();
@@ -2989,6 +3044,13 @@ IN_Controller_Shutdown(qboolean notify_user)
 		SDL_GameControllerClose(controller);
 		controller = NULL;
 	}
+#ifdef __WIIU__
+	for (int i = 0; i < wiiu_num_extra_controllers; i++)
+	{
+		SDL_GameControllerClose(wiiu_extra_controllers[i]);
+	}
+	wiiu_num_extra_controllers = 0;
+#endif
 	show_gamepad = show_gyro = show_haptic = gyro_active = gyro_enabled = false;
 	joystick_left_x = joystick_left_y = joystick_right_x = joystick_right_y = 0;
 	joy_active_layout = LAYOUT_NONE;
