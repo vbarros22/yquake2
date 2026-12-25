@@ -1,6 +1,6 @@
 # Yamagi Quake II for the Wii U
 
-[![Wii U build](https://github.com/vbarros22/yquake2/actions/workflows/wiiu.yml/badge.svg?branch=wiiu)](https://github.com/vbarros22/yquake2/actions/workflows/wiiu.yml)
+[![Wii U build](https://github.com/vbarros22/yquake2-wiiu/actions/workflows/wiiu.yml/badge.svg?branch=wiiu)](https://github.com/vbarros22/yquake2-wiiu/actions/workflows/wiiu.yml)
 
 **Quake II, The Reckoning and Ground Zero on the Wii U**, running natively under [Aroma](https://aroma.foryour.cafe/).
 
@@ -11,7 +11,7 @@ This is a port of [Yamagi Quake II](https://github.com/yquake2/yquake2). It uses
 >
 > Made with supervised AI; every ✅ below was checked by a person on a physical console. [How it was made ↓](#how-this-port-was-made)
 
-**[⬇ Download the latest release](https://github.com/vbarros22/yquake2/releases)**
+**[⬇ Download the latest release](https://github.com/vbarros22/yquake2-wiiu/releases)**
 
 ---
 
@@ -109,7 +109,7 @@ In the menus, A confirms and B goes back. Change the bindings in Options → Gam
 ## Reporting problems
 
 Every run writes `sd:/wiiu/apps/yquake2/yquake2.log`. Besides the console output, it lists slow frames with where the time went, and for
-crashes the faulting address and a backtrace. Please [open an issue](https://github.com/vbarros22/yquake2/issues) with the log and a photo
+crashes the faulting address and a backtrace. Please [open an issue](https://github.com/vbarros22/yquake2-wiiu/issues) with the log and a photo
 of the screen if something looks wrong.
 
 ---
