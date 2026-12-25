@@ -104,7 +104,7 @@ jobs:
             cmake --build build-wiiu -- -k 0
           } 2>&1 | tee -a ci-build.log
           mkdir -p artifacts
-          cp build-wiiu/yquake2.wuhb build-wiiu/yquake2.rpx build-wiiu/yquake2.elf wiiu/README.md artifacts/
+          cp build-wiiu/yquake2.wuhb build-wiiu/yquake2.rpx build-wiiu/yquake2.elf README.md artifacts/
 
       - name: Report failure as annotations
         if: failure()
@@ -132,4 +132,4 @@ jobs:
           prerelease: true
           files: |
             artifacts/yquake2.wuhb
-            wiiu/README.md
+            README.md
