@@ -7,11 +7,18 @@
 This is a port of [Yamagi Quake II](https://github.com/yquake2/yquake2). It uses the game's OpenGL 3.2 renderer unchanged, drawing through
 [gx2gl](https://github.com/vbarros22/gx2gl), an OpenGL 3.3 implementation on top of the Wii U's GX2.
 
-> **Version 0.2.0** · tested on one real Wii U (Aroma) · you need your own copy of the game data
+> **Version 0.2.1** · tested on one real Wii U (Aroma) · you need your own copy of the game data
 >
 > Made with supervised AI; every ✅ below was checked by a person on a physical console. [How it was made ↓](#how-this-port-was-made)
 
 **[⬇ Download the latest release](https://github.com/vbarros22/yquake2-wiiu/releases)**
+
+| | |
+|---|---|
+| ![Fighting in the base game](wiiu/screenshots/base-fight.jpg) | ![Lava caves](wiiu/screenshots/lava-cave.jpg) |
+| ![Storage room](wiiu/screenshots/base-crates.jpg) | ![Picking The Reckoning in the mods menu](wiiu/screenshots/mods-menu.jpg) |
+
+<sub>Captured on a Wii U at 1080p.</sub>
 
 ---
 
@@ -54,7 +61,7 @@ This is a port of [Yamagi Quake II](https://github.com/yquake2/yquake2). It uses
 | | Status | Notes |
 |---|:---:|---|
 | GamePad buttons and sticks | ✅ | |
-| Pro Controller | ❔ | supported through SDL |
+| Pro Controller | ✅ | together with the GamePad: either one plays, and it can be connected while playing |
 | Wii Remote + Nunchuk, Classic Controller | ❔ | |
 | GamePad rumble, touch screen look | 🚧 | planned |
 | On-screen keyboard | 🚧 | planned (console commands, player name) |
@@ -96,6 +103,7 @@ The image is shown on the TV and mirrored to the GamePad.
 | D-pad down | drop item |
 | D-pad up or − | help computer (current objective) |
 | Right stick click | center view |
+| Left stick click | nothing (left free for Aroma's screenshot button) |
 | + | menu |
 
 There is no "use" button in Quake II: doors, switches and lifts work when you walk into them, a few when you shoot them.
