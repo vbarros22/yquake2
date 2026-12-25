@@ -153,6 +153,8 @@ static SDL_GameController *controller = NULL;
 #define WIIU_MAX_EXTRA_CONTROLLERS 7
 static SDL_GameController *wiiu_extra_controllers[WIIU_MAX_EXTRA_CONTROLLERS];
 static int wiiu_num_extra_controllers;
+/* Joysticks SDL knew of when the controllers were last opened. */
+static int wiiu_joysticks_at_init;
 
 static qboolean
 WIIU_IsExtraController(SDL_JoystickID id)
@@ -1295,6 +1297,18 @@ IN_Update(void)
 					else
 					{
 						first_init = false;
+#ifdef __WIIU__
+						/* The first wait after start-up is skipped, as it's
+						   usually the echo of the controllers just opened.
+						   But Wii Remotes and Pro Controllers reconnect a
+						   moment after start-up, within that wait: if SDL
+						   has found more since, open them now. */
+						if (SDL_NumJoysticks() != wiiu_joysticks_at_init)
+						{
+							IN_Controller_Shutdown(false);
+							IN_Controller_Init(true);
+						}
+#endif
 					}
 					break;
 
@@ -2736,6 +2750,9 @@ IN_Controller_Init(qboolean notify_user)
 
 	numjoysticks = SDL_NumJoysticks();
 	Com_Printf ("%i joysticks were found.\n", numjoysticks);
+#ifdef __WIIU__
+	wiiu_joysticks_at_init = numjoysticks;
+#endif
 
 	if (numjoysticks == 0)
 	{
